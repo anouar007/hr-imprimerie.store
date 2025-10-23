@@ -1,0 +1,93 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        # Disable MultiViews to prevent unwanted content negotiation.
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    # Enable the rewrite engine.
+    RewriteEngine On
+
+    # Set the base URL for rewriting. Essential in subdirectories.
+    # For a standard Laravel setup where 'public' is the web root, this is '/'.
+    RewriteBase /
+
+    # Handle Authorization Header
+    # Pass the Authorization header to PHP via an environment variable.
+    # This is necessary for HTTP-based authentication (e.g., API tokens).
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not a Folder
+    # This rule removes trailing slashes from URLs that do not correspond to directories.
+    # Example: /about/ becomes /about
+    # Helps avoid duplicate content issues for SEO.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send All Requests To Index.php
+    # This is the core Laravel routing rule.
+    # If the requested filename is not a real file (!-f) or directory (!-d),
+    # then route the request to index.php where Laravel's router takes over.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+
+</IfModule>
+
+# ----------------------------------------------------------------------
+# | OPTIONAL: Security & Performance Enhancements                   |
+# ----------------------------------------------------------------------
+
+# The directives below improve security and performance.
+# They are generally recommended for production environments.
+
+# ----------------------------------------------------------------------
+# | Compression                                                      |
+# ----------------------------------------------------------------------
+
+# Enable Gzip compression for text-based files.
+# Requires mod_deflate module to be enabled in Apache.
+<IfModule mod_deflate.c>
+  # Compress HTML, CSS, JavaScript, XML, JSON
+  AddOutputFilterByType DEFLATE text/plain
+  AddOutputFilterByType DEFLATE text/html
+  AddOutputFilterByType DEFLATE text/xml
+  AddOutputFilterByType DEFLATE text/css
+  AddOutputFilterByType DEFLATE application/xml
+  AddOutputFilterByType DEFLATE application/xhtml+xml
+  AddOutputFilterByType DEFLATE application/rss+xml
+  AddOutputFilterByType DEFLATE application/javascript
+  AddOutputFilterByType DEFLATE application/x-javascript
+  AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# ----------------------------------------------------------------------
+# | Security Headers                                                 |
+# ----------------------------------------------------------------------
+
+# Protect against MIME type sniffing attacks.
+# Requires mod_headers module to be enabled in Apache.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options nosniff
+
+  # Protect against clickjacking attacks.
+  Header always set X-Frame-Options DENY
+
+  # Enable XSS filtering. If XSS is detected, the page will be blocked.
+  Header always set X-XSS-Protection "1; mode=block"
+
+  # Referrer Policy: Controls how much referrer information is included with requests.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Permissions Policy (formerly Feature Policy): Controls which features and APIs can be used.
+  # Customize this header based on your application's needs.
+  # Example below disables geolocation, camera, microphone, and USB access by default.
+  # Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), usb=()"
+
+  # Content Security Policy (CSP): A powerful layer of defense against XSS and data injection.
+  # Setting a strict CSP is complex and depends heavily on your application's resources.
+  # It's highly recommended but should be carefully configured.
+  # Example (very restrictive, adjust as needed):
+  # Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.datatables.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.bunny.net https://cdn.datatables.net; font-src 'self' https://fonts.bunny.net https://cdn.jsdelivr.net; img-src 'self' data: https://ui-avatars.com https://themewagon.github.io;"
+</IfModule>
