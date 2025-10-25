@@ -7,6 +7,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\AttendanceController;
 
 // Public landing page (optional)
 Route::get('/', function () {
@@ -79,4 +81,30 @@ Route::middleware(['auth'])->group(function () {
 
     // Optional: Redirect /home to /dashboard for backward compatibility
     Route::redirect('/home', '/dashboard');
+
+    Route::prefix('attendance')->group(function () {
+        // Dashboard Widget AJAX calls
+        Route::get('/status', [AttendanceController::class, 'getStatus'])->name('attendance.status');
+        Route::post('/clockin', [AttendanceController::class, 'ajaxClockIn'])->name('attendance.clockin');
+        Route::post('/startbreak', [AttendanceController::class, 'ajaxStartBreak'])->name('attendance.startbreak');
+        Route::post('/endbreak', [AttendanceController::class, 'ajaxEndBreak'])->name('attendance.endbreak');
+        Route::post('/clockout', [AttendanceController::class, 'ajaxClockOut'])->name('attendance.clockout');
+
+        // Future: Dedicated attendance history page
+        Route::get('/history', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('/history/data', [AttendanceController::class, 'getData'])->name('attendance.data');
+    });
+
+    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+    Route::get('/clients/data', [ClientController::class, 'getClients'])->name('clients.data');
+    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+    Route::get('/clients/{client}/edit', [ClientController::class, 'edit'])->name('clients.edit');
+    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+    
+    // Payment routes
+    Route::get('/clients/{client}/payments', [ClientController::class, 'getPayments'])->name('clients.payments.index');
+    Route::post('/clients/{client}/payments', [ClientController::class, 'storePayment'])->name('clients.payments.store');
+    // Add routes for viewing/editing/deleting payments if needed
 });
