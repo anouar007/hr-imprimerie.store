@@ -467,3 +467,47 @@ body {
 .collapsed .sidebar-brand-text {
     display: none;
 }
+
+/* Futuristic Clock */
+.futuristic-clock {
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Futuristic Buttons */
+.futuristic-btn {
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+.futuristic-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.futuristic-btn:active {
+    transform: translateY(-1px);
+}
+
+/* Glassmorphism Cards (Optional, for modern look) */
+.glass-card {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15) !important;
+}
+
+.glass-card-inner {
+    background: rgba(248, 249, 250, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}

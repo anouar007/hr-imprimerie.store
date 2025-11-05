@@ -10,7 +10,7 @@
         <div>
             <!-- Export Button -->
             @can('manage products') {{-- Optional: wrap if you want specific permission --}}
-            <a href="{{ route('products.export') }}" class="btn btn-outline-info btn-sm me-2" target="_blank">
+            <a href="{{ route('products.import-export.export') }}" class="btn btn-outline-info btn-sm me-2" target="_blank">
                 <i class="fas fa-file-export me-1"></i> Export Products
             </a>
             @endcan
@@ -122,7 +122,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Template:</label>
                         <div>
-                            <a href="{{ route('products.download.template') }}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                            <a href="{{ route('products.import-export.download.template') }}" class="btn btn-outline-secondary btn-sm" target="_blank">
                                 <i class="fas fa-download me-1"></i> Download Import Template
                             </a>
                         </div>
@@ -235,7 +235,7 @@ $(function () {
         const formData = new FormData(this);
 
         $.ajax({
-            url: "{{ route('products.import') }}", // Ensure this route exists
+            url: "{{ route('products.import-export.import') }}", // Ensure this route exists
             method: 'POST',
             data: formData, // Send the FormData object
             processData: false, // Crucial: Don't let jQuery process it

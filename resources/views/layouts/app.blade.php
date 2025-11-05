@@ -18,10 +18,53 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
 
     <!-- Custom CSS -->
-    <link href="{{ asset('css/style.css') }}" rel="stylesheet"> {{-- Use your unified CSS file --}}
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet"> 
 
-    <!-- Meta tag for dynamic JS route (used for downloading error reports, etc.) -->
-    <meta name="js-route-products-download-error-report" content="{{ route('products.download.error.report', ['fileName' => '__FILENAME__PLACEHOLDER__']) }}">
+    <!-- Custom CSS -->
+    <style>
+        /* Basic sidebar styles */
+        #sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #2c3e50;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        #sidebar.collapsed {
+            width: 70px;
+        }
+        
+        #content-wrapper {
+            margin-left: 250px;
+            transition: all 0.3s;
+        }
+        
+        #content-wrapper.sidebar-collapsed {
+            margin-left: 70px;
+        }
+        
+        @media (max-width: 991.98px) {
+            #sidebar {
+                width: 250px;
+                left: -250px;
+            }
+            
+            #sidebar.show {
+                left: 0;
+            }
+            
+            #content-wrapper {
+                margin-left: 0;
+            }
+        }
+    </style>
+
+    <!-- Meta tag for dynamic JS route -->
+    <meta name="js-route-products-download-error-report" content="{{ route('products.import-export.download.error.report', ['fileName' => '__FILENAME__PLACEHOLDER__']) }}">
 
     @stack('styles')
 </head>
@@ -63,7 +106,7 @@
 
             @can('manage clients')
             <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('clients.*') ? 'active' : '' }}" href="{{ route('clients.index') }}"> {{-- Assuming route exists --}}
+                <a class="nav-link {{ request()->routeIs('clients.*') ? 'active' : '' }}" href="{{ route('clients.index') }}">
                     <i class="nav-icon fas fa-user-friends"></i>
                     <span class="nav-text">Clients</span>
                 </a>
@@ -72,7 +115,7 @@
 
             @can('manage sales')
             <li class="nav-item">
-                <a class="nav-link" href="#"> {{-- Assuming route exists --}}
+                <a class="nav-link" href="#">
                     <i class="nav-icon fas fa-shopping-cart"></i>
                     <span class="nav-text">Sales</span>
                 </a>
@@ -88,9 +131,18 @@
             </li>
             @endcan
 
+            @can('manage overtime requests')
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('overtime.requests.*') ? 'active' : '' }}" href="{{ route('overtime.requests.index') }}">
+                    <i class="nav-icon fas fa-clock"></i>
+                    <span class="nav-text">Overtime Requests</span>
+                </a>
+            </li>
+            @endcan
+
             @can('view reports')
             <li class="nav-item">
-                <a class="nav-link" href="#"> {{-- Assuming route exists --}}
+                <a class="nav-link" href="#">
                     <i class="nav-icon fas fa-chart-line"></i>
                     <span class="nav-text">Reports</span>
                 </a>
@@ -111,7 +163,7 @@
     <!-- Content Wrapper -->
     <div id="content-wrapper" class="{{ session('sidebar_collapsed') ? 'sidebar-collapsed' : '' }}">
         <!-- Topbar -->
-        <nav id="topbar" class="d-flex justify-content-between align-items-center">
+        <nav id="topbar" class="d-flex justify-content-between align-items-center p-3 bg-white shadow-sm">
             <div class="d-flex align-items-center">
                 <button class="btn d-lg-none me-2" id="sidebarToggleMobile">
                     <i class="fas fa-bars"></i>
@@ -122,7 +174,7 @@
                 <h5 class="mb-0">@yield('title', 'Dashboard')</h5>
             </div>
             <div class="dropdown">
-                <a class="dropdown-toggle text-decoration-none" href="#" role="button" data-bs-toggle="dropdown">
+                <a class="dropdown-toggle text-decoration-none text-dark" href="#" role="button" data-bs-toggle="dropdown">
                     <i class="fas fa-user-circle me-1"></i> {{ Auth::user()->name }}
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -144,7 +196,7 @@
         </main>
     </div>
 
-    <!-- Scripts -->
+    <!-- Scripts - Load everything at the bottom -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -171,7 +223,7 @@
                 $sidebar.toggleClass('collapsed', !isCollapsed);
                 $contentWrapper.toggleClass('sidebar-collapsed', !isCollapsed);
 
-                // Save preference in session via AJAX (optional but nice)
+                // Save preference in session via AJAX
                 fetch("{{ route('sidebar.toggle') }}", {
                     method: 'POST',
                     headers: {

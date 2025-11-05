@@ -54,11 +54,86 @@ class Attendance extends Model
 
     public function overtimeRequest()
     {
-        return $this->belongsTo(OvertimeRequest::class); // If you create this model
+        return $this->belongsTo(OvertimeRequest::class);
     }
 
     public function lateArrivalReport()
     {
-        return $this->belongsTo(LateArrivalReport::class); // If you create this model
+        return $this->belongsTo(LateArrivalReport::class);
     }
+
+    public function records()
+    {
+        return $this->hasMany(AttendanceRecord::class);
+    }
+    
+    /**
+     * Accessor for formatted clock-in time.
+     *
+     * @return string|null
+     */
+    public function getClockInTimeFormattedAttribute()
+    {
+        return $this->clock_in_time ? Carbon::parse($this->clock_in_time)->format('H:i:s') : null;
+    }
+
+    /**
+     * Accessor for formatted clock-out time.
+     *
+     * @return string|null
+     */
+    public function getClockOutTimeFormattedAttribute()
+    {
+        return $this->clock_out_time ? Carbon::parse($this->clock_out_time)->format('H:i:s') : null;
+    }
+
+    /**
+     * Accessor for formatted break start time.
+     *
+     * @return string|null
+     */
+    public function getBreakStartTimeFormattedAttribute()
+    {
+        return $this->break_start_time ? Carbon::parse($this->break_start_time)->format('H:i:s') : null;
+    }
+
+    /**
+     * Accessor for formatted break end time.
+     *
+     * @return string|null
+     */
+    public function getBreakEndTimeFormattedAttribute()
+    {
+        return $this->break_end_time ? Carbon::parse($this->break_end_time)->format('H:i:s') : null;
+    }
+
+    /**
+     * Accessor for total worked time in "Xh Ym" format.
+     *
+     * @return string
+     */
+    public function getTotalWorkedFormattedAttribute()
+    {
+        $hours = floor($this->total_worked_minutes / 60);
+        $minutes = $this->total_worked_minutes % 60;
+        return "{$hours}h {$minutes}m";
+    }
+
+    /**
+     * Accessor for break duration in "Xh Ym" format.
+     *
+     * @return string
+     */
+    public function getBreakDurationFormattedAttribute()
+    {
+        $hours = floor($this->break_duration_minutes / 60);
+        $minutes = $this->break_duration_minutes % 60;
+        return "{$hours}h {$minutes}m";
+    }
+
+    public function salaries()
+    {
+        return $this->belongsToMany(Salary::class, 'attendance_salary');
+    }
+ 
 }

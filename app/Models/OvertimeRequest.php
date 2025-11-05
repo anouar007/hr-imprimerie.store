@@ -22,7 +22,7 @@ class OvertimeRequest extends Model
         'requested_to',
         'requested_minutes',
         'reason',
-        'status', // 'pending', 'approved', 'denied'
+        'status',
         'processed_by',
         'processed_at',
         'admin_note',

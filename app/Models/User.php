@@ -20,7 +20,8 @@ class User extends Authenticatable
         'password',
         'role',
         'hourly_rate',
-        'status'
+        'status',
+        'last_activity_at'
     ];
 
     protected $hidden = [
@@ -32,7 +33,8 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'status' => 'boolean',
-        'hourly_rate' => 'decimal:2'
+        'hourly_rate' => 'decimal:2',
+        'last_activity_at' => 'datetime'
     ];
 
     public function isAdmin(): bool
@@ -53,5 +55,21 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === true;
+    }
+
+    /**
+     * Update last activity timestamp
+     */
+    public function updateLastActivity()
+    {
+        $this->update(['last_activity_at' => now()]);
+    }
+
+    /**
+     * Check if user is online (active in last 5 minutes)
+     */
+    public function isOnline(): bool
+    {
+        return $this->last_activity_at && $this->last_activity_at->gt(now()->subMinutes(5));
     }
 }

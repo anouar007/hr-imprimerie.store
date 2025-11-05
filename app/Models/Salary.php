@@ -54,4 +54,9 @@ class Salary extends Model
     {
         return $this->belongsTo(SalaryPeriod::class);
     }
+
+    public function attendances()
+    {
+        return $this->belongsToMany(Attendance::class, 'attendance_salary');
+    }
 }
